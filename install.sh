@@ -43,8 +43,8 @@ chmod 755 /mnt
 chimera-bootstrap /mnt
 genfstab -U /mnt > /mnt/etc/fstab
 
-# Оптимизация fstab для уменьшения износа NVMe и перенос /tmp в RAM
-sed -i 's|defaults|noatime,commit=60|g' /mnt/etc/fstab
+# Оптимизация fstab для уменьшения износа NVMe и перенос /tmp в RAM (совместимо с FreeBSD sed)
+sed 's|defaults|noatime,commit=60|g' /mnt/etc/fstab > /mnt/etc/fstab.tmp && mv /mnt/etc/fstab.tmp /mnt/etc/fstab
 echo "tmpfs /tmp tmpfs defaults,nosuid,nodev,mode=1777 0 0" >> /mnt/etc/fstab
 
 # 3. Настройка системы внутри chroot
@@ -56,7 +56,7 @@ apk upgrade --available
 apk add chimera-repo-user
 apk update
 
-# Установка ядра, микрокода AMD, загрузчика, GNOME, утилит питания, fwupd и софта
+# Установка ядра, микрокода AMD, загрузчика, GNOME, утилит питания, fwupd и софту
 apk add \
     base-full \
     linux-stable \
