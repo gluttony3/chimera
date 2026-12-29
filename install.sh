@@ -47,17 +47,17 @@ genfstab -U /mnt > /mnt/etc/fstab
 sed 's|defaults|noatime,commit=60|g' /mnt/etc/fstab > /mnt/etc/fstab.tmp && mv /mnt/etc/fstab.tmp /mnt/etc/fstab
 echo "tmpfs /tmp tmpfs defaults,nosuid,nodev,mode=1777 0 0" >> /mnt/etc/fstab
 
-# 3. Настройка системы внутри chroot
+# 3. Настройка системы внутри chroot (с флагом -y для apk3)
 chimera-chroot /mnt /bin/sh -eu <<CHROOT
 apk update
-apk upgrade --available
+apk upgrade -y --available
 
 # Разблокировка user-репозитория
-apk add chimera-repo-user
+apk add -y chimera-repo-user
 apk update
 
-# Установка ядра, микрокода AMD, загрузчика, GNOME, утилит питания, fwupd и софту
-apk add \
+# Установка ядра, микрокода AMD, загрузчика, GNOME, утилит питания, fwupd и софта
+apk add -y \
     base-full \
     linux-stable \
     amd-ucode \
