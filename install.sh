@@ -47,7 +47,18 @@ genfstab -U /mnt > /mnt/etc/fstab
 sed 's|defaults|noatime,commit=60|g' /mnt/etc/fstab > /mnt/etc/fstab.tmp && mv /mnt/etc/fstab.tmp /mnt/etc/fstab
 echo "tmpfs /tmp tmpfs defaults,nosuid,nodev,mode=1777 0 0" >> /mnt/etc/fstab
 
-# 3. Настройка системы внутри chroot (с флагом --interactive=no для apk3)
+# 3. Передача паролей в chroot через файл.
+#    ВАЖЛИВО: heredoc нижче НЕКВОТОВАНИЙ (<<CHROOT), тому зовнішня оболонка розгортає
+#    змінні всередині нього. Якщо передавати паролі як $ROOT_PASS прямо в chroot-коді,
+#    символи $, ` і \ у паролі з'їдаються або виконуються як команди — і в систему
+#    записується ЗОВСІМ ІНШИЙ пароль. Тому паролі пишемо у файл у НОВІЙ системі
+#    (змінні розгортаються один раз, вміст файлу вже не інтерпретується).
+mkdir -p /mnt/tmp
+umask 077
+printf 'root:%s\n%s:%s\n' "$ROOT_PASS" "$USERNAME" "$USER_PASS" > /mnt/tmp/.chimera-passwd
+umask 022
+
+# 4. Настройка системы внутри chroot (с флагом --interactive=no для apk3)
 chimera-chroot /mnt /bin/sh -eu <<CHROOT
 apk update
 apk upgrade --interactive=no --available
@@ -79,9 +90,29 @@ echo "$HOSTNAME" > /etc/hostname
 ln -sf "../usr/share/zoneinfo/$TIMEZONE" /etc/localtime
 
 # Пароли и пользователь (bash остаётся в системе, fish ставится по умолчанию)
-echo "root:$ROOT_PASS" | chpasswd
+# Паролі беремо з файлу /tmp/.chimera-passwd (створений ДО входу в chroot), а не з змінних,
+# щоб символи доллар, апостроф і обратний слеш у паролі не змінювалися при розгортанні
+# цього heredoc'а зовнішньою оболонкою.
 useradd -m -G wheel,plugdev,video,audio -s /usr/bin/fish "$USERNAME"
-echo "$USERNAME:$USER_PASS" | chpasswd
+chpasswd < /tmp/.chimera-passwd
+rm -f /tmp/.chimera-passwd
+
+# Перевірка паролів: виконується з ОКРЕМОГО файла (квотований heredoc), бо основний
+# heredoc неквотований і розгорнув би змінні всередині нього зовнішньою оболонкою.
+# Якщо пароль не застосувався — падаємо одразу, а не після 20 хвилин встановлення.
+cat > /tmp/.verify-passwd.sh <<'VERIFY'
+for acc in root "__USERNAME__"; do
+    status=\$(passwd -S "\$acc" 2>/dev/null || echo "немає акаунта")
+    echo "\$status" | grep -q ' P ' || {
+        echo "ПОМИЛКА: пароль для '\$acc' не застосувався! Статус: \$status"
+        exit 1
+    }
+done
+echo ">>> Паролі для root і __USERNAME__ успішно застосовано."
+VERIFY
+sed -i "s|__USERNAME__|$USERNAME|g" /tmp/.verify-passwd.sh
+sh /tmp/.verify-passwd.sh
+rm -f /tmp/.verify-passwd.sh
 
 # Настройка doas для группы wheel
 mkdir -p /etc/doas.d
