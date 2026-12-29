@@ -5,8 +5,8 @@ set -eu
 DISK="/dev/nvme0n1"
 HOSTNAME="chimera-slim3"
 USERNAME="user"
-USER_PASS="1234"
-ROOT_PASS="1234"
+USER_PASS="0"
+ROOT_PASS="0"
 TIMEZONE="Europe/Kyiv"
 
 # Перевірка прав root та режиму UEFI
