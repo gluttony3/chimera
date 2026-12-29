@@ -56,7 +56,7 @@ apk upgrade --available
 apk add chimera-repo-user
 apk update
 
-# Встановлення ядра, мікрокоду AMD, завантажувача, GNOME, утиліт живлення та софту
+# Встановлення ядра, мікрокоду AMD, завантажувача, GNOME, утиліт живлення, fwupd та софту
 apk add \
     base-full \
     linux-stable \
@@ -66,6 +66,8 @@ apk add \
     xdg-desktop-portal-gnome \
     power-profiles-daemon \
     nvme-cli \
+    fwupd \
+    fwupd-efi \
     fish \
     bash \
     flatpak \
