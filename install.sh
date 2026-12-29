@@ -141,8 +141,11 @@ update-initramfs -c -k all
 bootctl install --esp-path=/boot
 gen-systemd-boot
 
-# Подключение Flathub в одну строку, установка Bazaar и DistroShelf, доступ к темам GTK
-flatpak remote-add --if-not-exists flathub https://flathub.org
+# Подключение Flathub, установка Bazaar и DistroShelf, доступ к темам GTK
+# ВАЖЛИВО: URL должен указывать на .flatpakrepo (там GPG-ключ), а не на сайт flathub.org
+flatpak remote-delete --force flathub 2>/dev/null || true
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak update --noninteractive || true
 flatpak install -y --noninteractive flathub io.github.kolunmi.Bazaar com.ranfdev.DistroShelf
 flatpak override --filesystem=xdg-config/gtk-3.0:ro --filesystem=xdg-config/gtk-4.0:ro
 
