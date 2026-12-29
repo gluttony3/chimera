@@ -60,7 +60,7 @@ apk update
 apk add --interactive=no \
     base-full \
     linux-stable \
-    amd-ucode \
+    ucode-amd \
     systemd-boot \
     gnome \
     xdg-desktop-portal-gnome \
@@ -68,7 +68,7 @@ apk add --interactive=no \
     nvme-cli \
     fwupd \
     fwupd-efi \
-    fish \
+    fish-shell \
     bash \
     flatpak \
     distrobox \
