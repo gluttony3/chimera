@@ -71,7 +71,6 @@ apk add --interactive=no \
     fish-shell \
     bash \
     flatpak \
-    flathub-repo \
     distrobox \
     podman
 
@@ -142,10 +141,9 @@ update-initramfs -c -k all
 bootctl install --esp-path=/boot
 gen-systemd-boot
 
-# Установка Bazaar и DistroShelf из Flathub и доступ к темам GTK
-flatpak install -y --noninteractive flathub \
-    io.github.kolunmi.Bazaar \
-    com.ranfdev.DistroShelf
+# Подключение Flathub в одну строку, установка Bazaar и DistroShelf, доступ к темам GTK
+flatpak remote-add --if-not-exists flathub https://flathub.org
+flatpak install -y --noninteractive flathub io.github.kolunmi.Bazaar com.ranfdev.DistroShelf
 flatpak override --filesystem=xdg-config/gtk-3.0:ro --filesystem=xdg-config/gtk-4.0:ro
 
 # Включение системных сервисов dinit
