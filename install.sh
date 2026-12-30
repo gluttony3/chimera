@@ -161,10 +161,25 @@ command = /bin/sh -c 'sleep 2; powerprofilesctl set power-saver 2>/dev/null || t
 depends-on = power-profiles-daemon
 QUIET
 
-# Отключение встроенной клавиатуры ноутбука через параметр ядра i8042.nokbd
+# Настройка командной строки ядра.
+# ВАЖЛИВО: gen-systemd-boot СОРСИТЬ цей файл як shell-скрипт і читає змінні
+# SD_BOOT_CMDLINE / SD_BOOT_CMDLINE_DEFAULT. Старе ім'я KERNEL_CMDLINE воно
+# ніколи не читало, тому параметри не потрапляли у завантаження взагалі.
+#
+# splash потрібен лише якщо встановлено plymouth (без нього це марний параметр).
 mkdir -p /etc/default
 cat <<SDBOOT > /etc/default/systemd-boot
-KERNEL_CMDLINE="quiet splash i8042.nokbd"
+if command -v plymouth >/dev/null 2>&1; then
+    SD_BOOT_CMDLINE_DEFAULT="quiet splash"
+else
+    SD_BOOT_CMDLINE_DEFAULT="quiet"
+fi
+
+# Вимкнення вбудованої клавіатури ноутбука (Lenovo IdeaPad).
+# ЗАЛИШЕНО ВИМКНЕНИМ навмисно: зараз вбудована клавіатура працює, і якщо її
+# вимкнути без зовнішньої клавіатури — не зможеш увійти. Розкоментуй, якщо
+# вбудована клавіатура зламана і є зовнішня:
+# SD_BOOT_CMDLINE="i8042.nokbd"
 SDBOOT
 
 # Установка и генерация конфигурации systemd-boot
